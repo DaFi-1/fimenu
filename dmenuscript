@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+
+choice=$(echo -e  "  Run\n󰃝  LightFilter\n󰄀  Screenshot\n  Lock\n⏻  Shutdown\n  Reboot\n  Logout\n󰓃  Audio Balance\nxxx\nxxxx\nxxxxx" | \
+$HOME/dotfile/dmenu-5.4/fimenu -i -p "  ")
+
+
+case "$choice" in
+    "  Run")
+    cmd=$(
+        compgen -c | sort -u |
+        awk '{print " " $0}' |
+        $HOME/dotfile/dmenu-5.4/fimenu -i -l 10 -p "  Run"
+    )
+
+    if [ -n "$cmd" ]; then
+        # remove o ícone corretamente
+        realcmd=$(printf "%s" "$cmd" | cut -d' ' -f2-)
+
+        if command -v "$realcmd" >/dev/null 2>&1; then
+            exec "$realcmd"
+        fi
+    fi
+    ;;    
+    "󰃝  LightFilter")
+        sub=$(printf "%s\n" \
+            "󰃝  Level 1" \
+            "󰃝  Level 2" \
+            "󰃝  Level 3" \
+            "󰃝  Level 4" \
+            "󰃝  Reset" \
+            | $HOME/dotfile/dmenu-5.4/fimenu -i -p "󰃝  LightFilter")
+        case "$sub" in
+            "󰃝  Level 1")
+                redshift -x
+                redshift -O 3500
+                ;;
+            "󰃝  Level 2")
+                redshift -x
+                redshift -O 2500
+                ;;
+            "󰃝  Level 3")
+                redshift -x
+                redshift -O 1500
+                ;;
+            "󰃝  Level 4")
+                redshift -x
+                redshift -O 1000
+                ;;
+            "󰃝  Reset")
+                redshift -x 
+                ;;
+        esac
+    ;;
+    "󰄀  Screenshot")
+        sub=$(printf "%s\n" \
+            "󰄀  Full Screen" \
+            "󰄀  Selection" \
+            | $HOME/dotfile/dmenu-5.4/fimenu -i -p "󰄀  Screenshot")
+        case "$sub" in
+            "󰄀  Full Screen")
+                maim    | xclip -selection clipboard -t image/png
+                ;;
+            "󰄀  Selection")
+                maim -s | xclip -selection clipboard -t image/png
+                ;;
+        esac
+    ;;    
+    "  Lock")
+        i3lock ;;
+
+    "  Reboot")
+        reboot ;;
+
+    "⏻  Shutdown")
+        shutdown now ;;
+
+    "  Logout")
+        pkill -KILL -u "$USER" ;;
+
+    "󰓃  Audio Balance")
+        sub=$(printf "%s\n" \
+            "󰕾  50/50" \
+            "󰕾  55/45" \
+            "󰕾  45/35" \
+            | $HOME/dotfile/dmenu-5.4/fimenu -i -p "󰓃  Audio Balance")
+        SINK=$(pactl get-default-sink)
+        case "$sub" in
+            "󰕾  50/50")
+                pactl set-sink-volume "$SINK" 50% 50%
+                ;;
+            "󰕾  55/45")
+                pactl set-sink-volume "$SINK" 55% 45%
+                ;;
+            "󰕾  45/35")
+                pactl set-sink-volume "$SINK" 45% 35%
+                ;;
+        esac
+    ;;
+    "xxx")
+        ;;
+    "xxxx")
+        ;;
+    "xxxxx")
+        ;;
+esac
